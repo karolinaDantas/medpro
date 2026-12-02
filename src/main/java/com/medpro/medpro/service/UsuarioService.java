@@ -1,3 +1,4 @@
+
 package com.medpro.medpro.service;
 
 import java.util.Locale;
@@ -53,13 +54,28 @@ public class UsuarioService {
 
         String loginNormalizado = normalizarLogin(login);
 
-        Usuario usuario = repository.findByLogin(loginNormalizado)
-            .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.UNAUTHORIZED,
-                "Login ou senha inválidos."
-            ));
+        System.out.println("[DIAGNOSTICO LOGIN] Login recebido: "
+            + loginNormalizado);
 
-        if (!passwordEncoder.matches(senha, usuario.getSenha())) {
+        Usuario usuario = repository.findByLogin(loginNormalizado)
+            .orElseThrow(() -> {
+                System.out.println(
+                    "[DIAGNOSTICO LOGIN] Usuário não encontrado."
+                );
+
+                return new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Login ou senha inválidos."
+                );
+            });
+
+        boolean senhaConfere =
+            passwordEncoder.matches(senha, usuario.getSenha());
+
+        System.out.println("[DIAGNOSTICO LOGIN] Senha confere: "
+            + senhaConfere);
+
+        if (!senhaConfere) {
             throw new ResponseStatusException(
                 HttpStatus.UNAUTHORIZED,
                 "Login ou senha inválidos."
