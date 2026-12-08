@@ -3,8 +3,6 @@ package com.medpro.medpro.model;
 
 import java.time.LocalDate;
 
-import com.medpro.medpro.model.dto.DadosCadastroPaciente;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -38,6 +36,9 @@ public class Paciente {
     @Embedded
     private Endereco endereco;
 
+    @Column(nullable = false)
+    private Boolean ativo = true;
+
     public Paciente() {
     }
 
@@ -69,6 +70,10 @@ public class Paciente {
         return endereco;
     }
 
+    public Boolean getAtivo() {
+        return ativo;
+    }
+
     public void setNome(String nome) {
         this.nome = nome;
     }
@@ -91,5 +96,9 @@ public class Paciente {
 
     public void setEndereco(Endereco endereco) {
         this.endereco = endereco;
+    }
+
+    public void setAtivo(Boolean ativo) {
+        this.ativo = ativo;
     }
 }

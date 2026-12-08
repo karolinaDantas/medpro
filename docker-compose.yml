@@ -1,0 +1,39 @@
+
+services:
+  banco:
+    image: postgres:17-alpine
+    container_name: medpro-banco
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-medpro_api}
+      POSTGRES_USER: ${DB_USER:?Configure DB_USER no arquivo .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Configure DB_PASSWORD no arquivo .env}
+    volumes:
+      - medpro_dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${POSTGRES_DB:-medpro_api}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: medpro-api
+    restart: unless-stopped
+    depends_on:
+      banco:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: postgresql
+      PORT: 8080
+      DB_URL: jdbc:postgresql://banco:5432/${POSTGRES_DB:-medpro_api}
+      DB_USER: ${DB_USER:?Configure DB_USER no arquivo .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Configure DB_PASSWORD no arquivo .env}
+      MEDPRO_JWT_SECRET: ${MEDPRO_JWT_SECRET:?Configure MEDPRO_JWT_SECRET no arquivo .env}
+      MEDPRO_ADMIN_LOGIN: ${MEDPRO_ADMIN_LOGIN:?Configure MEDPRO_ADMIN_LOGIN no arquivo .env}
+      MEDPRO_ADMIN_PASSWORD: ${MEDPRO_ADMIN_PASSWORD:?Configure MEDPRO_ADMIN_PASSWORD no arquivo .env}
+
+volumes:
+  medpro_dados:
