@@ -1,3 +1,4 @@
+
 package com.medpro.medpro.security;
 
 import java.io.IOException;
@@ -9,6 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.medpro.medpro.enums.Perfil;
 import com.medpro.medpro.service.TokenService;
 
 import jakarta.servlet.FilterChain;
@@ -38,15 +40,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             && authorizationHeader.startsWith("Bearer ")) {
 
             String token = authorizationHeader.substring(7);
+
             String login = tokenService.validarToken(token);
+            Perfil perfil = tokenService.obterPerfil(token);
 
             if (login != null
+                && perfil != null
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
 
                 var autenticacao = new UsernamePasswordAuthenticationToken(
                     login,
                     null,
-                    List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                    List.of(new SimpleGrantedAuthority("ROLE_" + perfil.name()))
                 );
 
                 SecurityContextHolder.getContext()

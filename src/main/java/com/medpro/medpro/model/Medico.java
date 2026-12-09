@@ -40,6 +40,9 @@ public class Medico {
     @Embedded
     private Endereco endereco;
 
+    @Column(nullable = false)
+    private Boolean ativo = true;
+
     public Medico() {
     }
 
@@ -71,6 +74,10 @@ public class Medico {
         return endereco;
     }
 
+    public Boolean getAtivo() {
+        return ativo;
+    }
+
     public void setNome(String nome) {
         this.nome = nome;
     }
@@ -93,5 +100,9 @@ public class Medico {
 
     public void setEndereco(Endereco endereco) {
         this.endereco = endereco;
+    }
+
+    public void setAtivo(Boolean ativo) {
+        this.ativo = ativo;
     }
 }

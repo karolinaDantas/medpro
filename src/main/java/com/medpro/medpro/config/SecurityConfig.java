@@ -42,7 +42,6 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/login").permitAll()
-                .requestMatchers(HttpMethod.POST, "/usuarios/bootstrap").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(
